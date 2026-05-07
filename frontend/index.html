@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ceremonial Launch UI</title>
+    <!-- Import Socket.io Client dari CDN -->
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+    
+    <style>
+        /* CSS Reset & Basic Setup */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #050505; /* Deep Black */
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        /* IDLE STATE: Glassmorphism Panel */
+        #idleScreen {
+            background: rgba(0, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            padding: 40px 60px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+            transition: all 0.5s ease;
+        }
+
+        h2.cyan-text {
+            color: #00ffff; /* Cyan */
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .scanner-bar {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ffa500, transparent); /* Orange */
+            animation: scan 2s infinite ease-in-out;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-10px); opacity: 0; }
+            50% { transform: translateY(10px); opacity: 1; }
+            100% { transform: translateY(30px); opacity: 0; }
+        }
+
+        /* LAUNCH STATE (Hidden by default) */
+        #launchScreen {
+            display: none;
+            text-align: center;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1.red-glitch {
+            color: #ff0033; /* Red */
+            font-size: 5rem;
+            letter-spacing: 10px;
+            text-shadow: 0 0 20px rgba(255, 0, 51, 0.6);
+            margin-bottom: 10px;
+            animation: pulse-red 1.5s infinite;
+        }
+
+        p.orange-subtitle {
+            color: #ffa500;
+            font-size: 1.5rem;
+            letter-spacing: 5px;
+        }
+
+        /* Animasi untuk efek dramatis saat terbuka */
+        @keyframes pulse-red {
+            0% { text-shadow: 0 0 20px rgba(255, 0, 51, 0.6); transform: scale(1); }
+            50% { text-shadow: 0 0 40px rgba(255, 0, 51, 1); transform: scale(1.05); }
+            100% { text-shadow: 0 0 20px rgba(255, 0, 51, 0.6); transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Layar Menunggu (Idle) -->
+    <div id="idleScreen">
+        <h2 class="cyan-text">Awaiting Authorization</h2>
+        <div class="scanner-bar"></div>
+        <p style="color: #666; margin-top: 20px; font-size: 0.8rem;">DETECTING GESTURE...</p>
+    </div>
+
+    <!-- Layar Utama Setelah Animasi Berjalan -->
+    <div id="launchScreen">
+        <h1 class="red-glitch">ACCESS GRANTED</h1>
+        <p class="orange-subtitle">RHTLABS PROTOCOL INITIATED</p>
+        <!-- Di sini nanti kamu bisa masukkan aset grafis yang spesifik, seperti elemen topeng porselen putih retak -->
+    </div>
+
+    <!-- Script Logika Frontend -->
+    <script>
+        // Koneksi ke server Node.js lokal
+        const socket = io('http://localhost:3000');
+        
+        const idleScreen = document.getElementById('idleScreen');
+        const launchScreen = document.getElementById('launchScreen');
+
+        // Cek jika terhubung dengan Bridge Server
+        socket.on('connect', () => {
+            console.log('Terhubung ke Bridge Server! Menunggu sinyal AI...');
+        });
+
+        // Mendengarkan event 'launch_event' dari Node.js
+        socket.on('launch_event', (data) => {
+            console.log('SINYAL DITERIMA:', data.message);
+            
+            // Eksekusi Animasi: Hilangkan layar idle, tampilkan layar launch
+            idleScreen.style.display = 'none';
+            launchScreen.style.display = 'flex';
+
+            // Opsional: Mainkan sound effect (bisa ditambahkan nanti)
+            // let audio = new Audio('launch_sound.mp3');
+            // audio.play();
+        });
+    </script>
+</body>
+</html>
